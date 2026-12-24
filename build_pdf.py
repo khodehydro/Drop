@@ -60,6 +60,21 @@ def S(t):
     """شکل‌دهی حروف فارسی + ترتیب دیداری (bidi) برای متن‌های فارسی/ترکیبی."""
     return get_display(arabic_reshaper.reshape(str(t)))
 
+import re as _re
+def T(s):
+    """متن ترکیبی فارسی+فرمول ($...$): بخش‌های فارسی با S() شکل‌دهی دیداری می‌شوند و
+    بخش‌های ریاضی دست‌نخورده می‌مانند (در matplotlib متن منطقیِ دارای $...$ وارونه رندر می‌شود).
+    اگر $ در متن نباشد، همان متن منطقی برمی‌گردد."""
+    s = str(s)
+    if '$' not in s:
+        return s
+    out = []
+    for p in _re.split(r'(\$[^$]*\$)', s):
+        if not p:
+            continue
+        out.append(p if p.startswith('$') else S(p))
+    return ''.join(out)
+
 def esc(t):
     return _xml_escape(str(t))
 
@@ -256,13 +271,13 @@ def fig_time_series():
     t = np.linspace(0, 2.2, 400)
     fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.4))
     axes[0].plot(t, np.exp(t), color='#b23a48', lw=2)
-    axes[0].set_title(r'رشد نمایی: $\dot{x}=x$', fontsize=11)
+    axes[0].set_title(T(r'رشد نمایی: $\dot{x}=x$'), fontsize=11)
     axes[1].plot(t, np.exp(-t), color='#0e7c66', lw=2)
-    axes[1].set_title(r'میرایی: $\dot{x}=-x$', fontsize=11)
+    axes[1].set_title(T(r'میرایی: $\dot{x}=-x$'), fontsize=11)
     tt = np.linspace(0, 0.92, 300)
     axes[2].plot(tt, 1.0 / (1 - tt), color='#6c3fb5', lw=2)
     axes[2].axvline(1.0, color='#999999', ls='--', lw=1)
-    axes[2].set_title(r'انفجار در زمان محدود: $\dot{x}=x^2$', fontsize=11)
+    axes[2].set_title(T(r'انفجار در زمان محدود: $\dot{x}=x^2$'), fontsize=11)
     axes[2].set_xlim(0, 1.15); axes[2].set_ylim(0, 12)
     for ax in axes:
         ax.grid(alpha=0.3); ax.set_xlabel('t', fontsize=10)
@@ -343,15 +358,15 @@ def fig_classification_chart():
     ax.plot(tau, par, 'k--', lw=1.4)
     ax.axhline(0, color='k', lw=1.1); ax.axvline(0, color='k', lw=0.7)
     ax.set_xlim(-3.4, 3.4); ax.set_ylim(-2.2, 6)
-    ax.set_xlabel(r'ردّ ماتریس: $\tau=\mathrm{tr}(A)$', fontsize=12)
-    ax.set_ylabel(r'دترمینان: $\Delta=\det(A)$', fontsize=12)
+    ax.set_xlabel(T(r'ردّ ماتریس: $\tau=\mathrm{tr}(A)$'), fontsize=12)
+    ax.set_ylabel(T(r'دترمینان: $\Delta=\det(A)$'), fontsize=12)
     ax.text(0, 5.3, 'مرکز', ha='center', fontsize=11)
     ax.text(2.45, 4.9, 'مارپیچ ناپایدار', ha='center', fontsize=10)
     ax.text(-2.45, 4.9, 'مارپیچ پایدار', ha='center', fontsize=10)
     ax.text(2.5, 1.5, 'گره ناپایدار', ha='center', fontsize=10)
     ax.text(-2.5, 1.5, 'گره پایدار', ha='center', fontsize=10)
     ax.text(0, -1.1, 'نقطهٔ زین‌اسبی', ha='center', fontsize=11)
-    ax.set_title(r'دسته‌بندی سیستم‌های خطی ساده بر حسب $(\tau,\Delta)$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'دسته‌بندی سیستم‌های خطی ساده بر حسب $(\tau,\Delta)$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'classification.png')
 
 def fig_spiral_B():
@@ -371,7 +386,7 @@ def fig_spiral_B():
     ax.axhline(0, color='#999', lw=0.5); ax.axvline(0, color='#999', lw=0.5)
     ax.set_xlim(-2.6, 2.6); ax.set_ylim(-2.6, 2.6)
     ax.set_xlabel('$x_1$'); ax.set_ylabel('$x_2$')
-    ax.set_title(r'مثال جزوه: مارپیچ ناپایدار $\lambda=3\pm i$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'مثال جزوه: مارپیچ ناپایدار $\lambda=3\pm i$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'spiral_B.png')
 
 def fig_node_A():
@@ -394,7 +409,7 @@ def fig_node_A():
     ax.axhline(0, color='#999', lw=0.5); ax.axvline(0, color='#999', lw=0.5)
     ax.set_xlim(-3, 3); ax.set_ylim(-3, 3)
     ax.set_xlabel('$x_1$'); ax.set_ylabel('$x_2$')
-    ax.set_title(r'مثال جزوه: گره پایدار با $\lambda_1=-1$ و $\lambda_2=-5$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'مثال جزوه: گره پایدار با $\lambda_1=-1$ و $\lambda_2=-5$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'node_A.png')
 
 def fig_nullclines():
@@ -416,7 +431,7 @@ def fig_nullclines():
     ax.text(1.06, 2.32, 'هم‌شیب عمودی: x=۱', color='#0d4f7c', fontsize=10.5, fontweight='bold')
     ax.set_xlim(0, 2.6); ax.set_ylim(0, 2.6)
     ax.set_xlabel('x (شکار)'); ax.set_ylabel('y (شکارچی)')
-    ax.set_title(r'هم‌شیب‌ها: $\dot{x}=x(1-y),\ \dot{y}=y(x-1)$ (شکار و شکارچی)', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'هم‌شیب‌ها: $\dot{x}=x(1-y),\ \dot{y}=y(x-1)$ (شکار و شکارچی)'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'nullclines.png')
 
 def fig_double_well():
@@ -435,7 +450,7 @@ def fig_double_well():
     ax.axhline(0, color='#999', lw=0.5); ax.axvline(0, color='#999', lw=0.5)
     ax.set_xlim(-2, 2); ax.set_ylim(-2, 2)
     ax.set_xlabel('x'); ax.set_ylabel('y')
-    ax.set_title(r'خطی‌سازی و رفتار موضعی: $\dot{x}=y,\ \dot{y}=x-x^3$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'خطی‌سازی و رفتار موضعی: $\dot{x}=y,\ \dot{y}=x-x^3$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'double_well.png')
 
 def fig_limit_cycle():
@@ -476,7 +491,7 @@ def fig_pendulum():
     ax.text(-np.pi + 0.75, 0.35, 'زین', ha='center', fontsize=10, fontweight='bold')
     ax.set_xlim(-np.pi, np.pi); ax.set_ylim(-3, 3)
     ax.set_xlabel('x'); ax.set_ylabel('y')
-    ax.set_title(r'آونگ همیلتونی: $H=\frac{y^2}{2}-\cos x$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'آونگ همیلتونی: $H=\frac{y^2}{2}-\cos x$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'pendulum.png')
 
 def fig_lyapunov():
@@ -515,13 +530,13 @@ def fig_poincare():
         rr = 1.7 - 1.35 * (1 - np.exp(-t0 / 14.0))
         cross.append(rr)
         ax.plot(rr, 0, 'o', color='#0e7c66', ms=6, mec='k', mew=0.7, zorder=5)
-    ax.text(1.28, 0.22, r'مقطع $\Sigma$', color='#0e7c66', fontsize=12, fontweight='bold')
+    ax.text(1.28, 0.22, T(r'مقطع $\Sigma$'), color='#0e7c66', fontsize=12, fontweight='bold')
     ax.text(0.72, 0.8, 'دور حدی', color='#b23a48', fontsize=11, fontweight='bold')
     ax.text(-1.95, 1.65, 'مدار از بیرون به دور حدی نزدیک می‌شود', fontsize=10.5)
     ax.plot(0, 0, 'ko', ms=5)
     ax.set_xlim(-2, 2); ax.set_ylim(-2, 2); ax.set_aspect('equal')
     ax.set_xlabel('x'); ax.set_ylabel('y')
-    ax.set_title(r'نگاشت پوانکاره: برخوردهای متوالی مدار با مقطع $\Sigma$', fontsize=12, fontweight='bold')
+    ax.set_title(T(r'نگاشت پوانکاره: برخوردهای متوالی مدار با مقطع $\Sigma$'), fontsize=12, fontweight='bold')
     fig.tight_layout(); _save(fig, 'poincare.png')
 
 def fig_shear():
